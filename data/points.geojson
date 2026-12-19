@@ -1,0 +1,69 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Новобелокатай",
+        "description": "Районный центр",
+        "source": "https://allardais.github.io/validwd/okato/80.html",
+        "accuracy": "Координаты населённого пункта из открытого источника"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          58.95806,
+          55.70667
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Карлыханово",
+        "description": "Село",
+        "source": "https://mapcarta.com/ru/N339257822",
+        "accuracy": "Координаты населённого пункта из открытого источника"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          58.69667,
+          55.9445
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Белянка",
+        "description": "Село",
+        "source": "https://mapcarta.com/13500974",
+        "accuracy": "Координаты населённого пункта из открытого источника"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          59.23744,
+          56.04447
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Майгаза",
+        "description": "Село",
+        "source": "https://ruskarty.ru/maygaza-belokatayskiy-rayon-respublika-bashkortostan",
+        "accuracy": "Координаты населённого пункта из открытого источника"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          58.87836,
+          55.605785
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <title>Геопортал Белокатайского района</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/ol@v9.2.4/ol.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=PT+Sans:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="stage">
+    <nav class="tabbar" aria-label="Разделы">
+      <button data-tab="map" class="active">🗺️ Карта</button>
+      <button data-tab="info">ℹ️ Информация</button>
+      <button data-tab="about">👥 О проекте</button>
+    </nav>
+    <div id="map" aria-label="Интерактивная карта"></div>
+    <section id="infoPage" class="page" hidden>
+      <h2>Информация о карте</h2>
+      <div id="infoContent"></div>
+    </section>
+    <section id="aboutPage" class="page" hidden>
+      <h2>О проекте</h2>
+      <p>Учебная веб-карта Белокатайского района Республики Башкортостан на OpenLayers 9.2.4. Внешний вид — шаблон № 8.</p>
+      <h3>Что есть на карте</h3>
+      <p>Растровые слои Sentinel-2, Landsat, NDVI, SRTM, БПЛА и Umbra; векторные слои точек, линий, полигонов, границы района и геологии; легенда, прозрачность, фильтры яркости и контрастности, сетка координат и настройка цветов полигонов.</p>
+      <h3>Данные</h3>
+      <p>Граница района — OpenStreetMap contributors (ODbL). Геология — учебная оцифровка с ориентировочной привязкой, без подтверждённой легенды. Снимок Umbra — Umbra Lab, Inc., CC BY 4.0. Растр БПЛА расположен в США, а не в Белокатайском районе.</p>
+      <p><a href="README.txt" target="_blank">Полное описание и источники</a></p>
+    </section>
+  </main>
+  <!-- Оформление № 8: боковое меню во всю высоту -->
+  <aside class="layer-controls">
+    <h2>🌍 Геопортал</h2>
+    <p class="subtitle">Белокатайский район<br>Республика Башкортостан</p>
+    <h4>Растровые слои</h4>
+    <div id="rasterButtons">
+      <button data-raster="sentinal2">Sentinel-2</button>
+      <button data-raster="landsat">Landsat</button>
+      <button data-raster="ndvi1">NDVI</button>
+      <button data-raster="srtm2">SRTM — рельеф</button>
+      <button data-raster="uav">БПЛА</button>
+      <button data-raster="umbra">Umbra — радиолокация</button>
+    </div>
+    <button id="clearRaster">Только подложка OSM</button>
+    <!-- НОВОЕ: шаг 15, дополнительные слои -->
+    <div class="layer-group">
+      <h4>Векторные слои</h4>
+      <button id="togglePoints">Точки</button>
+      <button id="toggleLines">Линии</button>
+      <button id="togglePolygons">Полигоны</button>
+      <button id="toggleDistrict">Граница района</button>
+      <button id="toggleGeology">Геология района</button>
+      <button id="reloadBoundary">Обновить границу OSM</button>
+      <small id="boundaryStatus" role="status">Проверка границы OSM…</small>
+      <label class="import-label" for="importBoundary">Загрузить свой GeoJSON границы</label>
+      <input id="importBoundary" type="file" accept=".json,.geojson,application/geo+json" hidden>
+      <button id="clearVectors">Очистить векторы</button>
+    </div>
+    <div class="layer-group">
+      <h4>Настройки карты</h4>
+      <button id="home">К Белокатайскому району</button>
+      <button id="fitRaster">К активному растру</button>
+      <label for="opacity">Прозрачность растра <output id="opacityValue">100%</output></label>
+      <input type="range" id="opacity" min="0" max="100" value="100">
+      <label for="geoOpacity">Прозрачность геологии <output id="geoOpacityValue">70%</output></label>
+      <input type="range" id="geoOpacity" min="0" max="100" value="70">
+      <button id="toggleLegend" aria-expanded="true">Легенда</button>
+      <button id="toggleSource" aria-expanded="false">Исходная геологическая карта</button>
+      <button id="fullScreen">Полный экран</button>
+    </div>
+    <div class="layer-group">
+      <h4>Фильтры</h4>
+      <button id="btnBrightness" aria-expanded="false">Яркость <output id="brightnessValue">100%</output></button>
+      <input type="range" id="brightness" min="50" max="150" value="100" aria-label="Яркость" hidden>
+      <button id="btnContrast" aria-expanded="false">Контрастность <output id="contrastValue">100%</output></button>
+      <input type="range" id="contrast" min="50" max="150" value="100" aria-label="Контрастность" hidden>
+      <button id="toggleGrid">Сетка координат</button>
+      <button id="resetFilters">Сбросить фильтры</button>
+      <small class="hint">Яркость и контрастность применяются к подложке и растрам.</small>
+    </div>
+    <div class="layer-group">
+      <h4>Настройка цветов полигонов</h4>
+      <label for="polyTarget">Слой</label>
+      <select id="polyTarget"><option value="polygons">Полигоны</option><option value="geology">Геология</option></select>
+      <div class="color-row"><span>Заливка</span><input type="color" id="polyFill" value="#3f51b5"></div>
+      <div class="color-row"><span>Граница</span><input type="color" id="polyStroke" value="#1b5e20"></div>
+      <label for="polyAlpha">Непрозрачность <output id="polyAlphaValue">50%</output></label>
+      <input type="range" id="polyAlpha" min="0" max="100" value="50">
+      <label for="polyWidth">Толщина <output id="polyWidthValue">2 px</output></label>
+      <input type="range" id="polyWidth" min="0.5" max="8" step="0.5" value="2">
+      <button id="polyReset">Вернуть цвета по атрибутам</button>
+    </div>
+    <div class="layer-group">
+      <h4>Ссылки</h4>
+      <a class="btn-link" href="https://hgepro.ru/mapgis/subekt/baskiriya/12_geol_k_bach.pdf" target="_blank" rel="noopener">Геология Башкортостана</a>
+      <button data-tab-link="info">Информация о карте</button>
+    </div>
+    <div class="layer-group notes"><h4>О проекте</h4><p>Учебная веб-карта. Граница из OSM при доступности сервиса. Геология — учебная оцифровка с ориентировочной привязкой.</p><a href="README.txt" target="_blank">Описание и источники</a></div>
+  </aside>
+  <section class="info" id="info"><h4>Белокатайский район</h4><div id="status" role="status">Загрузка карты…</div><small id="coords">Координаты: —</small><div id="details"></div></section>
+  <section id="legend" class="legend"><h4>Условные обозначения</h4><div id="legendContent"></div><small>Интерпретация индексов исходной схемы</small></section>
+  <section id="sourcePanel" class="source-panel" hidden><button id="closeSource" aria-label="Закрыть">×</button><h4>Исходная карта</h4><img src="images/geology_source.webp" alt="Присланная геологическая карта"><p>Ручная векторизация</p><img src="images/digitization_preview.jpg" alt="Контуры векторизации поверх оригинала"></section>
+  <div id="hoverTip" class="hover-tip" hidden><div class="tip-kicker" id="tipKind"></div><div class="tip-title"><span id="tipColor"></span><strong id="tipName"></strong></div><div id="tipNote"></div></div>
+  <div class="loading" id="loading" hidden>Загрузка слоя…</div>
+  <script src="https://cdn.jsdelivr.net/npm/ol@v9.2.4/dist/ol.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/proj4@2.11.0/dist/proj4.js"></script>
+  <script src="layers.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/polygon-clipping@0.15.7/dist/polygon-clipping.umd.min.js"></script>
+  <script src="align.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
